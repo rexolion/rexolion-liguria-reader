@@ -1,7 +1,7 @@
-const CACHE = 'liguria-v2';
+const CACHE = 'liguria-v3';
 const ASSETS = [
-  './index.html','./style.css?v=2','./flashcards.css?v=2','./vocabulary.js?v=2',
-  './app.js?v=2','./flashcards.js?v=2','./books/starter.json'
+  './index.html','./style.css?v=3','./flashcards.css?v=3','./vocabulary.js?v=3',
+  './app.js?v=3','./flashcards.js?v=3','./books/starter.json'
 ];
 const absolute = path => new URL(path,self.location.href).href;
 const urls = new Set(ASSETS.map(absolute));
@@ -12,7 +12,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await self.clients.claim();
-  await caches.delete('liguria-v1');
+  await Promise.all(['liguria-v1','liguria-v2'].map(name=>caches.delete(name)));
 })()));
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET') return;

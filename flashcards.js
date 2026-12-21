@@ -167,6 +167,7 @@ const flash = (() => {
     const before=data.cards.length;
     saveWords(V.commitCart(data,cartBook));
     $('cart').close();
+    setText('wordStatus','');
     syncSelections();
     if(!$('deck').hidden) renderDeck();
     const diff=data.cards.length-before;
@@ -186,6 +187,7 @@ const flash = (() => {
     $('library').hidden=$('reading').hidden=$('study').hidden=true;
     $('deck').hidden=false;
     $('search').value='';
+    $('wordList').open=false;
     renderDeck();
     window.scrollTo(0,0);
     focus($('deckTitle'));
@@ -209,6 +211,10 @@ const flash = (() => {
     renderList();
   }
   function renderList() {
+    if(!$('wordList').open) {
+      $('cards').replaceChildren();
+      return;
+    }
     const query=normalize($('search').value.trim()), container=$('cards');
     const filtered=data.cards.filter(c=>!query || [c.word,c.meaning,...c.examples.map(e=>e.title+' '+e.author)].some(s=>normalize(s).includes(query)));
     container.replaceChildren();
@@ -381,6 +387,7 @@ const flash = (() => {
   $('addCards').onclick=addCards;
   $('closeCart').onclick=()=>$('cart').close();
   $('deckBack').onclick=$('chooseBook').onclick=()=>{library();$('flashcards').focus();};
+  $('wordList').ontoggle=renderList;
   $('search').oninput=renderList;
   $('reviewDue').onclick=()=>start(false);
   $('reviewAll').onclick=()=>start(true);
