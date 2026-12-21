@@ -1,4 +1,108 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f5ef"><title>Liguria — Serbian reader</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body>
-<header class="top"><a class="brand" href="#library" id="home">Liguria<span> / Serbian reader</span></a><div class="actions"><label class="import">Import book<input id="file" type="file" accept=".json,application/json" multiple></label><button id="backup" class="quiet">Backup</button></div></header>
-<main><div id="status" role="status" aria-live="polite"></div><section id="library"><div class="intro"><div class="eyebrow">YOUR READING ROOM</div><h1>Little by little.</h1><p class="sub">Serbian literature, one word at a time.</p></div><div class="library-head"><h2>Library</h2><span id="count"></span></div><div id="books"></div><details id="history"><summary>Previously completed books</summary><ol id="archive"></ol></details><p class="note">Books and reading progress are stored on this device. Use Backup to move your library to another browser. Import a backup using the same Import book button.</p></section>
-<section id="reading" hidden><nav class="readerbar"><button id="back" class="quiet">← Library</button><label class="switch"><input type="checkbox" id="translations" checked> Translations</label><button id="smaller" aria-label="Decrease text size">A−</button><button id="larger" aria-label="Increase text size">A+</button><button id="theme" aria-label="Toggle dark mode">◐</button></nav><div class="progress" role="progressbar" aria-label="Reading position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div><div id="content" lang="sr-Latn"></div><div class="finish"><button id="done" class="primary">Mark as read</button><button id="export" class="quiet">Export book</button><p id="doneHint" class="note"></p></div></section></main><div id="tooltip" role="tooltip" hidden></div><footer>Liguria · A quiet place to read.</footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>Liguria — Serbian reader</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="flashcards.css?v=2">
+  <script defer src="vocabulary.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
+  <script defer src="flashcards.js?v=2"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#library" id="home">Liguria<span> / Serbian reader</span></a>
+  <div class="actions">
+    <label class="import">Import book<input id="file" type="file" accept=".json,application/json" multiple></label>
+    <button id="backup" class="quiet">Backup</button>
+  </div>
+</header>
+<main>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="wordWarning" role="alert" hidden>Local vocabulary storage is unavailable. Use Backup before closing this tab to keep changes.</div>
+  <section id="library">
+    <div class="intro">
+      <div class="eyebrow">YOUR READING ROOM</div>
+      <h1>Little by little.</h1>
+      <p class="sub">Serbian literature, one word at a time.</p>
+    </div>
+    <button class="deck-link" id="flashcards">
+      <span class="stack" aria-hidden="true"></span>
+      <span><strong>Flashcards</strong><span id="deckCount"></span></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </button>
+    <button class="text-action" id="pending" hidden></button>
+    <div class="library-head"><h2>Library</h2><span id="count"></span></div>
+    <div id="books"></div>
+    <details id="history"><summary>Previously completed books</summary><ol id="archive"></ol></details>
+    <p class="note">Books, progress and vocabulary stay in this browser. Backup includes your deck and word carts. Use Import book to restore a backup.</p>
+  </section>
+  <section id="reading" hidden>
+    <nav class="readerbar" aria-label="Reading controls">
+      <button id="back" class="quiet">← Library</button>
+      <button id="cartButton" aria-haspopup="dialog">Word cart <span id="cartCount">0</span></button>
+      <label class="switch"><input type="checkbox" id="translations" checked> Translations</label>
+      <button id="smaller" aria-label="Decrease text size">A−</button>
+      <button id="larger" aria-label="Increase text size">A+</button>
+      <button id="theme" aria-label="Toggle dark mode">◐</button>
+    </nav>
+    <div class="progress" role="progressbar" aria-label="Reading position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div>
+    <p class="note help" id="wordHelp">Click or tap a word to collect it. Select it again to remove it.</p>
+    <div id="content" lang="sr-Latn"></div>
+    <div class="finish">
+      <button id="finishCart" class="primary" aria-haspopup="dialog" hidden></button>
+      <button id="done" class="primary">Mark as read</button>
+      <button id="export" class="quiet">Export book</button>
+      <p id="doneHint" class="note"></p>
+    </div>
+  </section>
+  <section id="deck" hidden>
+    <nav class="deckbar"><button class="quiet" id="deckBack">← Library</button>
+      <div class="actions"><button id="wordsBackup">Back up words</button>
+      <label class="import quiet">Restore<input id="restoreWords" type="file" accept=".json,application/json" aria-label="Restore vocabulary"></label></div>
+    </nav>
+    <h1 tabindex="-1" id="deckTitle">Flashcards</h1>
+    <div id="deckStats" class="note"></div>
+    <div id="studyOptions">
+      <fieldset><legend>What do you want to recall?</legend>
+        <label><input type="radio" name="mode" value="meaning" checked> English meaning</label>
+        <label><input type="radio" name="mode" value="form"> Missing Serbian word</label>
+      </fieldset>
+      <div class="actions">
+        <button id="reviewDue" class="primary">Review due</button>
+        <button id="reviewAll">Practice all</button>
+      </div>
+      <p class="note help">Practice all shuffles the deck and leaves review dates unchanged.</p>
+    </div>
+    <div id="emptyDeck" class="empty" hidden>
+      <h2>Collect words as you read</h2>
+      <p>Select words in a book, then open its word cart to check the translations and add them here.</p>
+      <button id="chooseBook" class="primary">Choose a book</button>
+    </div>
+    <button class="text-action" id="deckCart" hidden></button>
+    <div id="wordList">
+      <div class="library-head"><h2>All cards</h2><input id="search" type="search" placeholder="Find a word" aria-label="Find a word, translation or book"></div>
+      <div id="cards"></div>
+    </div>
+  </section>
+  <section id="study" hidden>
+    <nav class="deckbar"><button class="quiet" id="exitStudy">← Flashcards</button><span id="remaining"></span></nav>
+    <div id="question" class="paper"></div>
+    <div id="answers"></div>
+    <p id="shortcuts" class="note help"></p>
+  </section>
+</main>
+<dialog id="cart" aria-labelledby="cartTitle">
+  <div class="cartHead"><div><h2 id="cartTitle">Word cart</h2><span id="cartSubtitle" class="note"></span></div>
+    <button class="quiet" id="closeCart">Close</button></div>
+  <div id="cartRows"></div>
+  <div class="cartFoot"><span id="cartNote" role="status"></span><button id="addCards" class="primary">Add all to deck</button></div>
+</dialog>
+<div id="tooltip" role="tooltip" hidden></div>
+<div id="wordStatus" class="sr-only" role="status"></div>
+<div id="notice" role="status" hidden></div>
+<footer>Liguria · A quiet place to read.</footer>
+</body>
+</html>

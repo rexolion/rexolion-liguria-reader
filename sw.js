@@ -1,1 +1,24 @@
-const CACHE='liguria-v1';const ASSETS=['./','./index.html','./style.css','./app.js','./books/starter.json'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('liguria-')&&k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok&&ASSETS.some(p=>new URL(p,self.location.href).href===e.request.url)){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>caches.match(e.request)));});
+const CACHE = 'liguria-v2';
+const ASSETS = [
+  './index.html','./style.css?v=2','./flashcards.css?v=2','./vocabulary.js?v=2',
+  './app.js?v=2','./flashcards.js?v=2','./books/starter.json'
+];
+const absolute = path => new URL(path,self.location.href).href;
+const urls = new Set(ASSETS.map(absolute));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll(ASSETS.map(path=>new Request(absolute(path),{cache:'reload'})));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  await self.clients.claim();
+  await caches.delete('liguria-v1');
+})()));
+self.addEventListener('fetch',event=>{
+  if(event.request.method!=='GET') return;
+  const url=new URL(event.request.url);
+  if(event.request.mode==='navigate') url.search='';
+  const target=url.href===absolute('./')?absolute('./index.html'):url.href;
+  if(!urls.has(target)) return;
+  event.respondWith(caches.open(CACHE).then(async cache=>await cache.match(target)||fetch(event.request)));
+});
